@@ -46,3 +46,6 @@ Desktop.ini
 
 # Build artifacts
 NativeService.exe
+
+# Frontend (HTML/CSS/JS - served separately)
+frontend/
