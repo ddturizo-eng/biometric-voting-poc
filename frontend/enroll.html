@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enrolamiento Biométrico</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary:        #004D33;
+    --primary-dark:   #003421;
+    --secondary:      #4CAF7D;
+    --secondary-light:#93f7bf;
+    --neutral:        #C8CBD2;
+    --bg:             #F2F3F5;
+    --surface:        #FFFFFF;
+    --surface-low:    #F8F9FA;
+    --surface-lowest: #F2F3F5;
+    --text-main:      #111827;
+    --text-muted:     #9CA3AF;
+    --shadow-green:   rgba(0,77,51,0.08);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text-main);
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    padding: 0 2rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px var(--shadow-green);
+  }
+
+  .header-left { display: flex; align-items: center; gap: 1rem; }
+  .header-title { color: #fff; font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+  .badge {
+    background: rgba(76,175,125,0.2);
+    border: 1px solid rgba(76,175,125,0.4);
+    color: var(--secondary-light);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+  }
+
+  .header-right { display: flex; align-items: center; gap: 1.5rem; }
+  .nav-link {
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-link:hover { color: #fff; }
+  .nav-link.active { color: var(--secondary-light); }
+
+  /* MAIN */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem;
+  }
+
+  /* STEPPER */
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 2.5rem;
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;
+    position: relative;
+  }
+
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: calc(2rem + 0.75rem);
+    right: 0;
+    top: 50%;
+    height: 2px;
+    background: var(--neutral);
+    transform: translateY(-50%);
+  }
+
+  .step.done::after { background: var(--secondary); }
+
+  .step-circle {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    border: 2px solid var(--neutral);
+    background: var(--surface);
+    color: var(--text-muted);
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .step.active .step-circle {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 0 0 4px rgba(0,77,51,0.15);
+  }
+
+  .step.done .step-circle {
+    background: var(--secondary);
+    border-color: var(--secondary);
+    color: #fff;
+  }
+
+  .step-info { position: relative; z-index: 1; }
+  .step-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .step.active .step-label { color: var(--primary); }
+  .step.done .step-label { color: var(--secondary); }
+  .step-desc { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+
+  /* GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  /* CAPTURE ZONE */
+  .capture-card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 10px 30px var(--shadow-green);
+  }
+
+  .zone-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .zone-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .status-dot {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--secondary);
+  }
+
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--secondary);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  /* FINGERPRINT ZONE */
+  .fp-zone {
+    border: 2px dashed var(--neutral);
+    border-radius: 12px;
+    height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    background: var(--surface-low);
+  }
+
+  .fp-zone.scanning {
+    border-color: var(--secondary);
+    background: rgba(76,175,125,0.04);
+    animation: scan-border 1.5s ease-in-out infinite;
+  }
+
+  .fp-zone.success {
+    border-color: var(--secondary);
+    background: rgba(76,175,125,0.06);
+  }
+
+  @keyframes scan-border {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(76,175,125,0); }
+    50% { box-shadow: 0 0 0 6px rgba(76,175,125,0.12); }
+  }
+
+  .fp-icon {
+    width: 64px; height: 64px;
+    opacity: 0.25;
+    transition: opacity 0.3s;
+  }
+
+  .fp-zone.scanning .fp-icon { opacity: 0.6; }
+  .fp-zone.success .fp-icon { opacity: 0.8; }
+
+  .fp-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .fp-zone.scanning .fp-text { color: var(--primary); font-style: italic; }
+  .fp-zone.success .fp-text { color: var(--secondary); font-weight: 600; }
+
+  /* SAMPLES PROGRESS */
+  .samples-section { margin-top: 1rem; }
+  .samples-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.6rem;
+  }
+
+  .samples-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+  }
+
+  .sample-slot {
+    height: 56px;
+    border-radius: 8px;
+    background: var(--surface-lowest);
+    border: 1.5px solid var(--neutral);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sample-slot.captured {
+    background: rgba(76,175,125,0.08);
+    border-color: var(--secondary);
+  }
+
+  .sample-slot.active {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0,77,51,0.1);
+    animation: slot-pulse 1s ease-in-out infinite;
+  }
+
+  @keyframes slot-pulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(0,77,51,0.1); }
+    50% { box-shadow: 0 0 0 6px rgba(0,77,51,0.05); }
+  }
+
+  .sample-num {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+
+  .sample-slot.captured .sample-num { color: var(--secondary); }
+  .sample-slot.active .sample-num { color: var(--primary); }
+
+  .sample-check {
+    font-size: 14px;
+    display: none;
+  }
+  .sample-slot.captured .sample-check { display: block; }
+
+  /* FORM CARD */
+  .form-card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px var(--shadow-green);
+  }
+
+  .form-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.3px;
+  }
+
+  .form-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    font-style: italic;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  .form-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .form-input {
+    height: 44px;
+    border-radius: 8px;
+    background: var(--surface-lowest);
+    border: 1.5px solid var(--neutral);
+    border-left: 3px solid var(--neutral);
+    padding: 0 0.75rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--text-muted);
+    outline: none;
+    transition: all 0.2s;
+  }
+
+  .form-input:focus {
+    border-color: var(--primary);
+    border-left-color: var(--primary);
+    font-style: normal;
+    color: var(--text-main);
+    background: var(--surface);
+  }
+
+  .form-input.filled {
+    border-color: var(--secondary);
+    border-left-color: var(--secondary);
+    font-style: normal;
+    font-weight: 700;
+    color: var(--text-main);
+    background: var(--surface);
+  }
+
+  /* DIVIDER */
+  .form-divider {
+    grid-column: 1 / -1;
+    height: 1px;
+    background: rgba(200,203,210,0.3);
+    margin: 0.5rem 0;
+  }
+
+  /* INFO BOX */
+  .info-box {
+    grid-column: 1 / -1;
+    background: rgba(0,77,51,0.04);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .info-icon { font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+  .info-text { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+  .info-text strong { color: var(--primary); font-weight: 600; }
+
+  /* ACTIONS */
+  .form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .btn {
+    height: 48px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.2s;
+    padding: 0 1.5rem;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: #fff;
+    flex: 1;
+    box-shadow: 0 4px 15px rgba(0,77,51,0.3);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0,77,51,0.4);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-secondary {
+    background: var(--surface-lowest);
+    color: var(--text-muted);
+    border: 1.5px solid var(--neutral);
+    padding: 0 1.25rem;
+  }
+
+  .btn-secondary:hover { background: var(--surface); color: var(--text-main); }
+
+  /* RESULT */
+  .result-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,52,33,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .result-overlay.show { display: flex; }
+
+  .result-card {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 2.5rem;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,77,51,0.3);
+    animation: pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes pop-in {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .result-icon {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin: 0 auto 1.25rem;
+  }
+
+  .result-icon.success { background: rgba(76,175,125,0.12); }
+  .result-icon.error { background: rgba(239,68,68,0.1); }
+
+  .result-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .result-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+  }
+
+  .result-id {
+    display: inline-block;
+    background: var(--surface-low);
+    border: 1px solid var(--neutral);
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: monospace;
+    color: var(--primary);
+    margin-bottom: 1.5rem;
+  }
+
+  .result-actions { display: flex; gap: 0.75rem; }
+
+  /* BOTTOM DOCK */
+  .bottom-dock {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    border-radius: 9999px;
+    padding: 0.75rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    box-shadow: 0 10px 30px rgba(0,77,51,0.25);
+    z-index: 50;
+  }
+
+  .dock-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    text-decoration: none;
+    opacity: 0.55;
+    transition: opacity 0.2s;
+    position: relative;
+  }
+
+  .dock-item.active { opacity: 1; }
+
+  .dock-item.active::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--secondary-light);
+  }
+
+  .dock-icon { font-size: 18px; }
+  .dock-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  /* STATUS BAR */
+  .status-bar {
+    background: var(--primary);
+    color: rgba(255,255,255,0.6);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    padding: 6px 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .status-bar span { color: var(--secondary-light); }
+
+  /* LOADING SPINNER */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .btn.loading .spinner { display: block; }
+  .btn.loading .btn-text { display: none; }
+</style>
+</head>
+<body>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <span>INTEGRIDAD: SISTEMA-POC · STATUS: <span id="systemStatus">VERIFICANDO...</span></span>
+  <span>TERMINAL ID: POC-001 · V1.0.0-STABLE</span>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <div class="header-title">Sistema de Votación Biométrica</div>
+    <div class="badge">AES-256 ACTIVO</div>
+    <div class="badge">SESIÓN SEGURA</div>
+  </div>
+  <div class="header-right">
+    <a href="index.html" class="nav-link">Dashboard</a>
+    <a href="enroll.html" class="nav-link active">Enrolamiento</a>
+    <a href="verify.html" class="nav-link">Verificación</a>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main>
+
+  <!-- STEPPER -->
+  <div class="stepper">
+    <div class="step active" id="step1">
+      <div class="step-circle">1</div>
+      <div class="step-info">
+        <div class="step-label">Datos del votante</div>
+        <div class="step-desc">Información personal</div>
+      </div>
+    </div>
+    <div class="step" id="step2">
+      <div class="step-circle">2</div>
+      <div class="step-info">
+        <div class="step-label">Captura biométrica</div>
+        <div class="step-desc">4 muestras requeridas</div>
+      </div>
+    </div>
+    <div class="step" id="step3">
+      <div class="step-circle">3</div>
+      <div class="step-info">
+        <div class="step-label">Confirmación</div>
+        <div class="step-desc">Template generado</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRID -->
+  <div class="grid">
+
+    <!-- CAPTURE ZONE -->
+    <div class="capture-card">
+      <div class="zone-header">
+        <div class="zone-label">Zona de Captura</div>
+        <div class="status-dot">
+          <div class="dot"></div>
+          <span id="readerStatus">LECTOR LISTO</span>
+        </div>
+      </div>
+
+      <div class="fp-zone" id="fpZone">
+        <svg class="fp-icon" viewBox="0 0 64 64" fill="none">
+          <path d="M32 8C19 8 8 19 8 32s11 24 24 24 24-11 24-24S45 8 32 8z" stroke="#004D33" stroke-width="2" fill="none"/>
+          <path d="M32 16c-8.8 0-16 7.2-16 16s7.2 16 16 16 16-7.2 16-16-7.2-16-16-16z" stroke="#004D33" stroke-width="1.5" fill="none"/>
+          <path d="M32 24c-4.4 0-8 3.6-8 8s3.6 8 8 8 8-3.6 8-8-3.6-8-8-8z" stroke="#004D33" stroke-width="1.5" fill="none"/>
+          <circle cx="32" cy="32" r="3" fill="#004D33"/>
+          <path d="M20 20 L44 44M44 20 L20 44" stroke="#004D33" stroke-width="0.5" opacity="0.3"/>
+        </svg>
+        <div class="fp-text" id="fpText">Posicione el dedo sobre<br>el lector biométrico</div>
+      </div>
+
+      <div class="samples-section">
+        <div class="samples-label">Muestras capturadas</div>
+        <div class="samples-grid">
+          <div class="sample-slot" id="slot1">
+            <span class="sample-num">01</span>
+            <span class="sample-check">✓</span>
+          </div>
+          <div class="sample-slot" id="slot2">
+            <span class="sample-num">02</span>
+            <span class="sample-check">✓</span>
+          </div>
+          <div class="sample-slot" id="slot3">
+            <span class="sample-num">03</span>
+            <span class="sample-check">✓</span>
+          </div>
+          <div class="sample-slot" id="slot4">
+            <span class="sample-num">04</span>
+            <span class="sample-check">✓</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="form-card">
+      <div class="form-title">Registro de Votante</div>
+      <div class="form-subtitle">Complete los datos personales para iniciar el enrolamiento biométrico</div>
+
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="form-label">Nombres y Apellidos</label>
+          <input class="form-input" id="nameInput" type="text" placeholder="Ingrese el nombre completo..." autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Número de Documento</label>
+          <input class="form-input" id="docInput" type="text" placeholder="Número de documento..." autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Tipo de Documento</label>
+          <select class="form-input" id="docType" style="font-style:normal; cursor:pointer;">
+            <option value="CC">Cédula de Ciudadanía</option>
+            <option value="CE">Cédula de Extranjería</option>
+            <option value="TI">Tarjeta de Identidad</option>
+          </select>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <div class="info-box">
+          <span class="info-icon">ℹ️</span>
+          <div class="info-text">
+            Al hacer clic en <strong>Iniciar Enrolamiento</strong>, el sistema solicitará 
+            <strong>4 capturas</strong> de la huella dactilar. El votante deberá colocar 
+            y retirar el dedo cada vez que el sistema lo indique.
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-secondary" onclick="resetForm()">
+            ↺ Limpiar
+          </button>
+          <button class="btn btn-primary" id="enrollBtn" onclick="startEnroll()">
+            <span class="spinner"></span>
+            <span class="btn-text">🔐 Iniciar Enrolamiento</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- RESULT OVERLAY -->
+<div class="result-overlay" id="resultOverlay">
+  <div class="result-card">
+    <div class="result-icon success" id="resultIcon">✅</div>
+    <div class="result-title" id="resultTitle">Enrolamiento Exitoso</div>
+    <div class="result-sub" id="resultSub">El votante ha sido registrado correctamente en el sistema.</div>
+    <div class="result-id" id="resultId">ID: —</div>
+    <div class="result-actions">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeResult()">Nuevo Registro</button>
+      <a href="verify.html" class="btn btn-primary" style="flex:1; text-decoration:none;">Ir a Verificar →</a>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM DOCK -->
+<nav class="bottom-dock">
+  <a href="index.html" class="dock-item">
+    <span class="dock-icon">📊</span>
+    <span class="dock-label">Dashboard</span>
+  </a>
+  <a href="enroll.html" class="dock-item active">
+    <span class="dock-icon">👆</span>
+    <span class="dock-label">Enrolar</span>
+  </a>
+  <a href="verify.html" class="dock-item">
+    <span class="dock-icon">✅</span>
+    <span class="dock-label">Verificar</span>
+  </a>
+</nav>
+
+<script>
+const API = 'http://localhost:7000/api';
+let enrolling = false;
+let capturedSamples = 0;
+
+// Check system status on load
+async function checkStatus() {
+  try {
+    const r = await fetch(`${API}/status`);
+    const d = await r.json();
+    if (d.status === 'ok') {
+      document.getElementById('systemStatus').textContent = 'LISTO';
+      document.getElementById('systemStatus').style.color = '#93f7bf';
+    }
+  } catch {
+    document.getElementById('systemStatus').textContent = 'SIN CONEXIÓN';
+    document.getElementById('systemStatus').style.color = '#f87171';
+    document.getElementById('readerStatus').textContent = 'SERVICIO NO DISPONIBLE';
+  }
+}
+
+// Auto-fill detection
+document.getElementById('nameInput').addEventListener('input', function() {
+  this.classList.toggle('filled', this.value.length > 0);
+  this.style.fontStyle = this.value ? 'normal' : 'italic';
+});
+
+document.getElementById('docInput').addEventListener('input', function() {
+  this.classList.toggle('filled', this.value.length > 0);
+  this.style.fontStyle = this.value ? 'normal' : 'italic';
+});
+
+function setStep(n) {
+  ['step1','step2','step3'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.classList.remove('active','done');
+    if (i + 1 < n) el.classList.add('done');
+    else if (i + 1 === n) el.classList.add('active');
+  });
+}
+
+function setSlot(n, state) {
+  const slot = document.getElementById(`slot${n}`);
+  slot.classList.remove('active','captured');
+  if (state === 'active') slot.classList.add('active');
+  if (state === 'captured') slot.classList.add('captured');
+}
+
+function setFpZone(state, text) {
+  const zone = document.getElementById('fpZone');
+  const fpText = document.getElementById('fpText');
+  zone.classList.remove('scanning','success');
+  if (state === 'scanning') zone.classList.add('scanning');
+  if (state === 'success') zone.classList.add('success');
+  fpText.innerHTML = text;
+}
+
+async function startEnroll() {
+  const name = document.getElementById('nameInput').value.trim();
+  const doc  = document.getElementById('docInput').value.trim();
+
+  if (!name || !doc) {
+    alert('Por favor complete todos los campos antes de continuar.');
+    return;
+  }
+
+  if (enrolling) return;
+  enrolling = true;
+
+  const btn = document.getElementById('enrollBtn');
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  setStep(2);
+  for (let i = 1; i <= 4; i++) setSlot(i, '');
+  setFpZone('scanning', 'Esperando huella 1 de 4...', 'Coloque el dedo en el lector');
+  setSlot(1, 'active');
+
+  let pollInterval = setInterval(async () => {
+    try {
+      const pr = await fetch(`http://localhost:8000/enroll/progress`);
+      const pd = await pr.json();
+      const step = pd.step;
+      if (step > 0) {
+        for (let i = 1; i <= 4; i++) {
+          if (i < step) setSlot(i, 'captured');
+          else if (i === step) setSlot(i, 'active');
+          else setSlot(i, '');
+        }
+        setFpZone('scanning',
+          `Huella ${step} de 4 capturada ✓`,
+          step < 4 ? `Coloque el dedo para la muestra ${step + 1}` : 'Generando template...'
+        );
+      }
+    } catch {}
+  }, 500);
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 90000);
+
+  try {
+    const response = await fetch(`${API}/enroll`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, document: doc }),
+      signal: controller.signal
+    });
+    clearTimeout(timeout);
+    clearInterval(pollInterval);
+
+    const data = await response.json();
+
+    if (response.ok && data.success) {
+      for (let i = 1; i <= 4; i++) setSlot(i, 'captured');
+      setFpZone('success', '✓ Enrolamiento completado', 'Template biométrico generado');
+      setStep(3);
+      showResult(true, data);
+    } else {
+      throw new Error(data.detail || data.error || data.message || 'Error');
+    }
+  } catch (err) {
+    clearTimeout(timeout);
+    clearInterval(pollInterval);
+    const msg = err.name === 'AbortError' ? 'Tiempo agotado (90s)' : err.message;
+    setFpZone('', `Error: ${msg}`, 'Intente nuevamente');
+    for (let i = 1; i <= 4; i++) setSlot(i, '');
+    setStep(1);
+    alert('Error: ' + msg);
+  } finally {
+    enrolling = false;
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+}
+
+function updateSlotsProgress() {
+  // Animate slots progressively during the enrollment process
+  let current = 1;
+  const interval = setInterval(() => {
+    if (current > 1) setSlot(current - 1, 'captured');
+    if (current <= 4) {
+      setSlot(current, 'active');
+      current++;
+    } else {
+      clearInterval(interval);
+    }
+  }, 3500);
+}
+
+function showResult(success, data) {
+  const overlay = document.getElementById('resultOverlay');
+  document.getElementById('resultIcon').textContent = success ? '✅' : '❌';
+  document.getElementById('resultIcon').className = `result-icon ${success ? 'success' : 'error'}`;
+  document.getElementById('resultTitle').textContent = success ? 'Enrolamiento Exitoso' : 'Error en Enrolamiento';
+  document.getElementById('resultSub').textContent = success
+    ? `${data.name} ha sido registrado correctamente en el sistema biométrico.`
+    : 'No se pudo completar el enrolamiento. Intente nuevamente.';
+  document.getElementById('resultId').textContent = `ID: ${data.user_id || '—'}`;
+  overlay.classList.add('show');
+}
+
+function closeResult() {
+  document.getElementById('resultOverlay').classList.remove('show');
+  resetForm();
+}
+
+function resetForm() {
+  document.getElementById('nameInput').value = '';
+  document.getElementById('docInput').value = '';
+  document.getElementById('nameInput').classList.remove('filled');
+  document.getElementById('docInput').classList.remove('filled');
+  for (let i = 1; i <= 4; i++) setSlot(i, '');
+  setFpZone('', 'Posicione el dedo sobre<br>el lector biométrico');
+  setStep(1);
+}
+
+checkStatus();
+</script>
+</body>
+</html>

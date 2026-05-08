@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard · Sistema Biométrico</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary:        #004D33;
+    --primary-dark:   #003421;
+    --secondary:      #4CAF7D;
+    --secondary-light:#93f7bf;
+    --neutral:        #C8CBD2;
+    --bg:             #F2F3F5;
+    --surface:        #FFFFFF;
+    --surface-low:    #F8F9FA;
+    --surface-lowest: #F2F3F5;
+    --text-main:      #111827;
+    --text-muted:     #9CA3AF;
+    --shadow-green:   rgba(0,77,51,0.08);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text-main);
+  }
+
+  .status-bar {
+    background: var(--primary);
+    color: rgba(255,255,255,0.6);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    padding: 6px 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .status-bar span { color: var(--secondary-light); }
+
+  header {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    padding: 0 2rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px var(--shadow-green);
+  }
+
+  .header-left { display: flex; align-items: center; gap: 1rem; }
+  .header-title { color: #fff; font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+  .badge {
+    background: rgba(76,175,125,0.2);
+    border: 1px solid rgba(76,175,125,0.4);
+    color: var(--secondary-light);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+  }
+
+  .header-right { display: flex; align-items: center; gap: 1.5rem; }
+  .nav-link {
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-link:hover { color: #fff; }
+  .nav-link.active { color: var(--secondary-light); }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 6rem;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    border-radius: 20px;
+    padding: 2.5rem;
+    color: #fff;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,77,51,0.25);
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    right: 60px; bottom: -60px;
+    width: 150px; height: 150px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.03);
+  }
+
+  .hero-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--secondary-light);
+    margin-bottom: 0.5rem;
+  }
+
+  .hero-title {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+  }
+
+  .hero-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.6);
+    max-width: 500px;
+    line-height: 1.6;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .hero-btn {
+    height: 44px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 0 1.5rem;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s;
+  }
+
+  .hero-btn-primary {
+    background: var(--secondary);
+    color: var(--primary-dark);
+  }
+
+  .hero-btn-primary:hover { background: var(--secondary-light); transform: translateY(-1px); }
+
+  .hero-btn-secondary {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .hero-btn-secondary:hover { background: rgba(255,255,255,0.15); }
+
+  /* SERVICES STATUS */
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .service-card {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: 0 4px 15px var(--shadow-green);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .service-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    background: var(--surface-lowest);
+    flex-shrink: 0;
+  }
+
+  .service-info { flex: 1; min-width: 0; }
+
+  .service-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .service-port {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: monospace;
+    margin-top: 2px;
+  }
+
+  .service-status {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .status-indicator {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--neutral);
+  }
+
+  .status-indicator.online { background: var(--secondary); animation: pulse 2s infinite; }
+  .status-indicator.offline { background: #EF4444; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .service-status.online { color: var(--secondary); }
+  .service-status.offline { color: #EF4444; }
+  .service-status.checking { color: var(--text-muted); }
+
+  /* ACTION CARDS */
+  .actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .action-card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px var(--shadow-green);
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .action-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--neutral);
+    transition: background 0.2s;
+  }
+
+  .action-card:hover { transform: translateY(-2px); box-shadow: 0 15px 40px rgba(0,77,51,0.12); }
+  .action-card:hover::before { background: var(--secondary); }
+
+  .action-icon {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    background: var(--surface-lowest);
+  }
+
+  .action-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: -0.3px;
+  }
+
+  .action-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .action-cta {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: auto;
+  }
+
+  /* ARCHITECTURE */
+  .arch-card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px var(--shadow-green);
+  }
+
+  .arch-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    padding: 1rem 0;
+  }
+
+  .arch-node {
+    flex-shrink: 0;
+    text-align: center;
+    min-width: 120px;
+  }
+
+  .arch-box {
+    background: var(--surface-lowest);
+    border: 1.5px solid var(--neutral);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    display: inline-block;
+    min-width: 100px;
+  }
+
+  .arch-box.active {
+    background: rgba(0,77,51,0.05);
+    border-color: var(--primary);
+  }
+
+  .arch-tech {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .arch-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .arch-port {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: monospace;
+    margin-top: 2px;
+  }
+
+  .arch-arrow {
+    flex-shrink: 0;
+    color: var(--neutral);
+    font-size: 18px;
+    padding: 0 0.25rem;
+    display: flex;
+    align-items: center;
+  }
+
+  /* BOTTOM DOCK */
+  .bottom-dock {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    border-radius: 9999px;
+    padding: 0.75rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    box-shadow: 0 10px 30px rgba(0,77,51,0.25);
+    z-index: 50;
+  }
+
+  .dock-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    text-decoration: none;
+    opacity: 0.55;
+    transition: opacity 0.2s;
+    position: relative;
+  }
+
+  .dock-item.active { opacity: 1; }
+  .dock-item.active::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--secondary-light);
+  }
+
+  .dock-icon { font-size: 18px; }
+  .dock-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+
+<div class="status-bar">
+  <span>INTEGRIDAD: SISTEMA-POC · STATUS: <span id="systemStatus">VERIFICANDO...</span></span>
+  <span>TERMINAL ID: POC-001 · V1.0.0-STABLE</span>
+</div>
+
+<header>
+  <div class="header-left">
+    <div class="header-title">Sistema de Votación Biométrica</div>
+    <div class="badge">AES-256 ACTIVO</div>
+    <div class="badge">SESIÓN SEGURA</div>
+  </div>
+  <div class="header-right">
+    <a href="index.html" class="nav-link active">Dashboard</a>
+    <a href="enroll.html" class="nav-link">Enrolamiento</a>
+    <a href="verify.html" class="nav-link">Verificación</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-label">Sistema Biométrico POC · Arquitectura validada</div>
+    <div class="hero-title">Panel de Control<br>Biométrico</div>
+    <div class="hero-sub">Sistema de votación con autenticación biométrica por huella dactilar. Arquitectura de microservicios validada y operativa.</div>
+    <div class="hero-actions">
+      <a href="enroll.html" class="hero-btn hero-btn-primary">👆 Enrolar Votante</a>
+      <a href="verify.html" class="hero-btn hero-btn-secondary">✅ Verificar Identidad</a>
+    </div>
+  </div>
+
+  <!-- SERVICES -->
+  <div class="section-title">Estado de los servicios</div>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon">⚙️</div>
+      <div class="service-info">
+        <div class="service-name">NativeService</div>
+        <div class="service-port">localhost:8765 · C# .NET 4.8</div>
+      </div>
+      <div class="service-status checking" id="status8765">
+        <div class="status-indicator" id="dot8765"></div>
+        <span id="label8765">VERIFICANDO</span>
+      </div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🐍</div>
+      <div class="service-info">
+        <div class="service-name">FastAPI</div>
+        <div class="service-port">localhost:8000 · Python 3.11</div>
+      </div>
+      <div class="service-status checking" id="status8000">
+        <div class="status-indicator" id="dot8000"></div>
+        <span id="label8000">VERIFICANDO</span>
+      </div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">☕</div>
+      <div class="service-info">
+        <div class="service-name">Javalin API</div>
+        <div class="service-port">localhost:7000 · Java 21</div>
+      </div>
+      <div class="service-status checking" id="status7000">
+        <div class="status-indicator" id="dot7000"></div>
+        <span id="label7000">VERIFICANDO</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="section-title">Acciones principales</div>
+  <div class="actions-grid">
+    <a href="enroll.html" class="action-card">
+      <div class="action-icon">👆</div>
+      <div class="action-title">Enrolamiento</div>
+      <div class="action-desc">Registre un nuevo votante capturando 4 muestras de su huella dactilar para generar su template biométrico.</div>
+      <div class="action-cta">Iniciar enrolamiento →</div>
+    </a>
+    <a href="verify.html" class="action-card">
+      <div class="action-icon">✅</div>
+      <div class="action-title">Verificación</div>
+      <div class="action-desc">Identifique a un votante mediante su huella dactilar y valide su habilitación para ejercer el voto.</div>
+      <div class="action-cta">Iniciar verificación →</div>
+    </a>
+  </div>
+
+  <!-- ARCHITECTURE -->
+  <div class="section-title">Arquitectura del sistema</div>
+  <div class="arch-card">
+    <div class="arch-flow">
+      <div class="arch-node">
+        <div class="arch-box">
+          <div class="arch-tech">Frontend</div>
+          <div class="arch-name">HTML / JS</div>
+          <div class="arch-port">Navegador</div>
+        </div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">
+        <div class="arch-box active">
+          <div class="arch-tech">Java 21</div>
+          <div class="arch-name">Javalin API</div>
+          <div class="arch-port">:7000</div>
+        </div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">
+        <div class="arch-box active">
+          <div class="arch-tech">Python 3.11</div>
+          <div class="arch-name">FastAPI</div>
+          <div class="arch-port">:8000</div>
+        </div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">
+        <div class="arch-box active">
+          <div class="arch-tech">C# .NET 4.8</div>
+          <div class="arch-name">NativeService</div>
+          <div class="arch-port">:8765</div>
+        </div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">
+        <div class="arch-box">
+          <div class="arch-tech">SDK 1.6.1</div>
+          <div class="arch-name">U.are.U 4500</div>
+          <div class="arch-port">USB</div>
+        </div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">
+        <div class="arch-box">
+          <div class="arch-tech">SQLite</div>
+          <div class="arch-name">Base de Datos</div>
+          <div class="arch-port">Local</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<nav class="bottom-dock">
+  <a href="index.html" class="dock-item active">
+    <span class="dock-icon">📊</span>
+    <span class="dock-label">Dashboard</span>
+  </a>
+  <a href="enroll.html" class="dock-item">
+    <span class="dock-icon">👆</span>
+    <span class="dock-label">Enrolar</span>
+  </a>
+  <a href="verify.html" class="dock-item">
+    <span class="dock-icon">✅</span>
+    <span class="dock-label">Verificar</span>
+  </a>
+</nav>
+
+<script>
+async function checkService(port, label, dotId, statusId) {
+  try {
+    const url = port === 8765
+      ? `http://localhost:${port}/status`
+      : port === 8000
+        ? `http://localhost:${port}/status`
+        : `http://localhost:${port}/api/status`;
+
+    const r = await fetch(url, { signal: AbortSignal.timeout(3000) });
+    if (r.ok) {
+      document.getElementById(dotId).className = 'status-indicator online';
+      document.getElementById(label).textContent = 'ONLINE';
+      document.getElementById(statusId).className = 'service-status online';
+      if (statusId === 'status7000') {
+        document.getElementById('systemStatus').textContent = 'LISTO';
+        document.getElementById('systemStatus').style.color = '#93f7bf';
+      }
+    } else throw new Error();
+  } catch {
+    document.getElementById(dotId).className = 'status-indicator offline';
+    document.getElementById(label).textContent = 'OFFLINE';
+    document.getElementById(statusId).className = 'service-status offline';
+  }
+}
+
+async function checkAll() {
+  await Promise.all([
+    checkService(8765, 'label8765', 'dot8765', 'status8765'),
+    checkService(8000, 'label8000', 'dot8000', 'status8000'),
+    checkService(7000, 'label7000', 'dot7000', 'status7000'),
+  ]);
+}
+
+checkAll();
+setInterval(checkAll, 30000);
+</script>
+</body>
+</html>

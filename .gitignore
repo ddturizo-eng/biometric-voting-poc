@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+venv/
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+*.egg
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.dll
+*.pdb
+
+# Java
+target/
+*.class
+
+# IDE
+.idea/
+.vs/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# Database
+*.db
+*.sqlite
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
+
+# Build artifacts
+NativeService.exe
